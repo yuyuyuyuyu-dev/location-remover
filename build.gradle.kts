@@ -1,3 +1,5 @@
+import org.gradle.api.tasks.testing.logging.TestExceptionFormat
+
 plugins {
     // this is necessary to avoid the plugins to be loaded multiple times
     // in each subproject's classloader
@@ -14,4 +16,12 @@ plugins {
 
 ktlint {
     version = libs.versions.ktlintCli.get()
+}
+
+subprojects {
+    tasks.withType<AbstractTestTask>().configureEach {
+        testLogging {
+            exceptionFormat = TestExceptionFormat.FULL
+        }
+    }
 }
