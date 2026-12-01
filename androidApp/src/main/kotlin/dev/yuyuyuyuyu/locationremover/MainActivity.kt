@@ -25,7 +25,7 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             val sharedJpeg by produceState<ByteArray?>(initialValue = null, sharedJpegUri) {
-                value = sharedJpegUri?.let { withContext(Dispatchers.IO) { readOrNull(it) } }
+                value = sharedJpegUri?.let { withContext(Dispatchers.IO) { readOrNull(uri = it) } }
             }
 
             App(sharedJpeg = sharedJpeg)

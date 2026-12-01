@@ -34,7 +34,7 @@ class ReceivingTest {
     @Test
     fun `should show the picture shared from another app`() {
         // Arrange
-        val pictureUri = Gallery.publish(picture())
+        val pictureUri = Gallery.publish(jpeg = picture())
         val intent =
             Intent(Intent.ACTION_SEND)
                 .setPackage(ApplicationProvider.getApplicationContext<Context>().packageName)
