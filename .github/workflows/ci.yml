@@ -27,8 +27,8 @@ jobs:
     with:
       compose-multiplatform: true
 
-  tests:
-    name: Run Tests (${{ matrix.target }})
+  shared-tests:
+    name: Shared Tests (${{ matrix.target }})
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -37,9 +37,34 @@ jobs:
       matrix:
         include:
           - target: wasmJs
-            task: wasmJsTest
+            task: :shared:wasmJsTest
           - target: Android
-            task: testAndroidHostTest :androidApp:testDebugUnitTest
+            task: :shared:testAndroidHostTest
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Set up the JDK and Gradle
+        uses: yuyuyuyuyu-dev/repo-config/.github/actions/setup-jdk-and-gradle@main
+        with:
+          compose-multiplatform: true
+
+      - name: Run Tests
+        run: ./gradlew ${{ matrix.task }}
+
+  app-tests:
+    name: App Tests (${{ matrix.target }})
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: Android
+            task: :androidApp:testDebugUnitTest
     steps:
       - name: Check out the repository
         uses: actions/checkout@v7
