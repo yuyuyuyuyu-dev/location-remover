@@ -4,13 +4,6 @@ package dev.yuyuyuyuyu.locationremover.image
 // needs these actuals to compile — but nothing behind them is written, and an Android build that
 // reaches one fails on the spot rather than pretending to work.
 
-actual fun createImagePicker(): ImagePicker =
-    object : ImagePicker {
-        override suspend fun pickJpegOrNull(): ByteArray? {
-            TODO("Picking an image is implemented for the web only.")
-        }
-    }
-
 actual fun createExifRemover(): ExifRemover =
     object : ExifRemover {
         override suspend fun removeExif(jpeg: ByteArray): ByteArray {
