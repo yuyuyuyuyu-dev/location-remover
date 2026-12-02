@@ -15,8 +15,8 @@ import com.mikepenz.aboutlibraries.ui.compose.produceLibraries
 import dev.yuyuyuyuyu.locationremover.image.createExifRemover
 import dev.yuyuyuyuyu.locationremover.image.createImageCopier
 import dev.yuyuyuyuyu.locationremover.image.createImageDownloader
-import dev.yuyuyuyuyu.locationremover.image.createImagePicker
 import dev.yuyuyuyuyu.locationremover.image.createImageSharer
+import dev.yuyuyuyuyu.locationremover.image.rememberImagePicker
 import dev.yuyuyuyuyu.locationremover.ui.locationRemover.LocationRemoverScreen
 import dev.yuyuyuyuyu.locationremover.ui.locationRemover.LocationRemoverViewModel
 import dev.yuyuyuyuyu.mycomposables.MyMaterialTheme
@@ -31,10 +31,11 @@ private const val SOURCE_CODE_URL = "https://github.com/yuyuyuyuyu-dev/location-
 @Preview
 fun App(sharedJpeg: ByteArray? = null) {
     val uriHandler = LocalUriHandler.current
+    val imagePicker = rememberImagePicker()
     val viewModel =
         remember(sharedJpeg) {
             LocationRemoverViewModel(
-                imagePicker = createImagePicker(),
+                imagePicker = imagePicker,
                 exifRemover = createExifRemover(),
                 imageDownloader = createImageDownloader(),
                 imageCopier = createImageCopier(),

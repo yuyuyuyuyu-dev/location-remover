@@ -1,5 +1,7 @@
 package dev.yuyuyuyuyu.locationremover.image
 
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import kotlinx.coroutines.suspendCancellableCoroutine
 import web.blob.byteArray
 import web.dom.document
@@ -54,4 +56,5 @@ private suspend fun HTMLInputElement.showDialogAndAwaitClose() =
         click()
     }
 
-actual fun createImagePicker(): ImagePicker = BrowserImagePicker()
+@Composable
+actual fun rememberImagePicker(): ImagePicker = remember { BrowserImagePicker() }
