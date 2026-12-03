@@ -24,10 +24,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.decodeToImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import dev.yuyuyuyuyu.locationremover.image.decodeToUprightImageBitmap
 import locationremover.shared.generated.resources.Res
 import locationremover.shared.generated.resources.cancel
 import locationremover.shared.generated.resources.copied_to_clipboard
@@ -147,7 +147,7 @@ private fun JpegImage(
     contentDescription: String,
     modifier: Modifier = Modifier,
 ) {
-    val imageBitmap = remember(jpeg) { jpeg.decodeToImageBitmap() }
+    val imageBitmap = remember(jpeg) { jpeg.decodeToUprightImageBitmap() }
 
     Image(
         bitmap = imageBitmap,

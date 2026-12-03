@@ -13,7 +13,9 @@ import androidx.test.core.app.ActivityScenario
 import dev.yuyuyuyuyu.locationremover.MainActivity
 import dev.yuyuyuyuyu.locationremover.testing.Gallery
 import dev.yuyuyuyuyu.locationremover.testing.picture
+import dev.yuyuyuyuyu.locationremover.testing.pictureRotatedClockwiseByExif
 import org.junit.After
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -64,6 +66,25 @@ class PickingTest {
 
         // Assert
         composeTestRule.onNodeWithContentDescription(SELECTED_IMAGE).assertDoesNotExist()
+    }
+
+    @Test
+    fun `should show the picture upright when Exif rotates it`() {
+        // Arrange
+        val pictureUri = Gallery.publish(jpeg = pictureRotatedClockwiseByExif())
+        scenario = ActivityScenario.launch(MainActivity::class.java)
+        clickSelectImageButton()
+
+        // Act
+        answerPhotoPicker(resultCode = Activity.RESULT_OK, result = Intent().setData(pictureUri))
+        composeTestRule.waitUntilAtLeastOneExists(
+            matcher = hasContentDescription(SELECTED_IMAGE),
+            timeoutMillis = TIMEOUT_MILLIS,
+        )
+
+        // Assert
+        val shownPicture = composeTestRule.onNodeWithContentDescription(SELECTED_IMAGE).fetchSemanticsNode().size
+        assertTrue("The picture is shown as $shownPicture.", shownPicture.height > shownPicture.width)
     }
 
     private fun clickSelectImageButton() {
