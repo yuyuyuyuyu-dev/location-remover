@@ -1,6 +1,7 @@
 package dev.yuyuyuyuyu.locationremover.nonspec
 
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.v2.runComposeUiTest
 import dev.yuyuyuyuyu.locationremover.App
 import dev.yuyuyuyuyu.locationremover.testing.FileDialog
@@ -9,15 +10,19 @@ import dev.yuyuyuyuyu.locationremover.testing.awaitSettled
 import dev.yuyuyuyuyu.locationremover.testing.awaitUntil
 import dev.yuyuyuyuyu.locationremover.testing.click
 import dev.yuyuyuyuyu.locationremover.testing.isShown
+import dev.yuyuyuyuyu.locationremover.testing.pictureRotatedClockwiseByExif
 import dev.yuyuyuyuyu.locationremover.testing.pictureWithLocation
 import dev.yuyuyuyuyu.locationremover.testing.restoreBrowser
 import locationremover.shared.generated.resources.Res
 import locationremover.shared.generated.resources.remove_exif
 import locationremover.shared.generated.resources.select_an_image
+import locationremover.shared.generated.resources.selected_image
 import locationremover.shared.generated.resources.share
+import org.jetbrains.compose.resources.getString
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 
 @OptIn(ExperimentalTestApi::class)
 class PickingTest {
@@ -56,5 +61,23 @@ class PickingTest {
 
             // Assert
             awaitUntil("the previous result is hidden") { !isShown(Res.string.share) }
+        }
+
+    @Test
+    fun `should show the picture upright when Exif rotates it`() =
+        runComposeUiTest {
+            // Arrange
+            FileDialog.choose(pictureRotatedClockwiseByExif())
+            setContent { App() }
+
+            // Act
+            click(Res.string.select_an_image)
+            awaitUntil("the picture is shown") { isShown(Res.string.remove_exif) }
+            awaitSettled()
+
+            // Assert
+            val shownPicture =
+                onNodeWithContentDescription(getString(Res.string.selected_image)).fetchSemanticsNode().size
+            assertTrue(shownPicture.height > shownPicture.width, "The picture is shown as $shownPicture.")
         }
 }
