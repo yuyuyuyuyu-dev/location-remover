@@ -14,7 +14,7 @@ import dev.yuyuyuyuyu.locationremover.testing.pictureRotatedClockwiseByExif
 import dev.yuyuyuyuyu.locationremover.testing.pictureWithLocation
 import dev.yuyuyuyuyu.locationremover.testing.restoreBrowser
 import locationremover.shared.generated.resources.Res
-import locationremover.shared.generated.resources.remove_exif
+import locationremover.shared.generated.resources.remove_location
 import locationremover.shared.generated.resources.select_an_image
 import locationremover.shared.generated.resources.selected_image
 import locationremover.shared.generated.resources.share
@@ -30,7 +30,7 @@ class PickingTest {
     fun restoreTheBrowser() = restoreBrowser()
 
     @Test
-    fun `should not offer to remove Exif when the file dialog is cancelled`() =
+    fun `should not offer to remove the location when the file dialog is cancelled`() =
         runComposeUiTest {
             // Arrange
             FileDialog.cancel()
@@ -42,7 +42,7 @@ class PickingTest {
             awaitSettled()
 
             // Assert
-            assertFalse(isShown(Res.string.remove_exif))
+            assertFalse(isShown(Res.string.remove_location))
         }
 
     @Test
@@ -52,7 +52,7 @@ class PickingTest {
             FileDialog.choose(pictureWithLocation())
             setContent { App() }
             click(Res.string.select_an_image)
-            click(Res.string.remove_exif)
+            click(Res.string.remove_location)
             awaitUntil("the result is shown") { isShown(Res.string.share) }
             FileDialog.choose(anotherPicture())
 
@@ -72,7 +72,7 @@ class PickingTest {
 
             // Act
             click(Res.string.select_an_image)
-            awaitUntil("the picture is shown") { isShown(Res.string.remove_exif) }
+            awaitUntil("the picture is shown") { isShown(Res.string.remove_location) }
             awaitSettled()
 
             // Assert

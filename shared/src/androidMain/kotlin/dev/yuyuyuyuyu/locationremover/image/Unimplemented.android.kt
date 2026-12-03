@@ -4,13 +4,6 @@ package dev.yuyuyuyuyu.locationremover.image
 // needs these actuals to compile — but nothing behind them is written, and an Android build that
 // reaches one fails on the spot rather than pretending to work.
 
-actual fun createExifRemover(): ExifRemover =
-    object : ExifRemover {
-        override suspend fun removeExif(jpeg: ByteArray): ByteArray {
-            TODO("Removing Exif is implemented for the web only.")
-        }
-    }
-
 actual fun createImageDownloader(): ImageDownloader =
     object : ImageDownloader {
         override fun download(

@@ -12,7 +12,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.tooling.preview.Preview
 import com.mikepenz.aboutlibraries.ui.compose.produceLibraries
-import dev.yuyuyuyuyu.locationremover.image.createExifRemover
 import dev.yuyuyuyuyu.locationremover.image.createImageCopier
 import dev.yuyuyuyuyu.locationremover.image.createImageDownloader
 import dev.yuyuyuyuyu.locationremover.image.createImageSharer
@@ -36,7 +35,6 @@ fun App(sharedJpeg: ByteArray? = null) {
         remember(sharedJpeg) {
             LocationRemoverViewModel(
                 imagePicker = imagePicker,
-                exifRemover = createExifRemover(),
                 imageDownloader = createImageDownloader(),
                 imageCopier = createImageCopier(),
                 imageSharer = createImageSharer(),

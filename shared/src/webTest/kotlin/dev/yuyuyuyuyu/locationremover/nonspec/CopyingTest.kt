@@ -14,7 +14,7 @@ import locationremover.shared.generated.resources.Res
 import locationremover.shared.generated.resources.copied_to_clipboard
 import locationremover.shared.generated.resources.copy
 import locationremover.shared.generated.resources.copying_failed
-import locationremover.shared.generated.resources.remove_exif
+import locationremover.shared.generated.resources.remove_location
 import locationremover.shared.generated.resources.select_an_image
 import kotlin.test.AfterTest
 import kotlin.test.Test
@@ -33,7 +33,7 @@ class CopyingTest {
             Clipboard.allow()
             setContent { App() }
             click(Res.string.select_an_image)
-            click(Res.string.remove_exif)
+            click(Res.string.remove_location)
 
             // Act
             click(Res.string.copy)
@@ -50,7 +50,7 @@ class CopyingTest {
             Clipboard.refuse()
             setContent { App() }
             click(Res.string.select_an_image)
-            click(Res.string.remove_exif)
+            click(Res.string.remove_location)
 
             // Act
             click(Res.string.copy)
