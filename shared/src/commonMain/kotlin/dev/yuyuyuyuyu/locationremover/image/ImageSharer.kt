@@ -1,5 +1,7 @@
 package dev.yuyuyuyuyu.locationremover.image
 
+import androidx.compose.runtime.Composable
+
 interface ImageSharer {
     suspend fun tryShare(
         jpeg: ByteArray,
@@ -7,4 +9,5 @@ interface ImageSharer {
     ): Boolean
 }
 
-expect fun createImageSharer(): ImageSharer
+@Composable
+expect fun rememberImageSharer(): ImageSharer

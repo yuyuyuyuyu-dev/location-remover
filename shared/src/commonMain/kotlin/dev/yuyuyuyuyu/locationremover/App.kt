@@ -12,10 +12,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.tooling.preview.Preview
 import com.mikepenz.aboutlibraries.ui.compose.produceLibraries
-import dev.yuyuyuyuyu.locationremover.image.createImageCopier
-import dev.yuyuyuyuyu.locationremover.image.createImageDownloader
-import dev.yuyuyuyuyu.locationremover.image.createImageSharer
+import dev.yuyuyuyuyu.locationremover.image.rememberImageCopier
+import dev.yuyuyuyuyu.locationremover.image.rememberImageDownloader
 import dev.yuyuyuyuyu.locationremover.image.rememberImagePicker
+import dev.yuyuyuyuyu.locationremover.image.rememberImageSharer
 import dev.yuyuyuyuyu.locationremover.ui.locationRemover.LocationRemoverScreen
 import dev.yuyuyuyuyu.locationremover.ui.locationRemover.LocationRemoverViewModel
 import dev.yuyuyuyuyu.mycomposables.MyMaterialTheme
@@ -31,13 +31,16 @@ private const val SOURCE_CODE_URL = "https://github.com/yuyuyuyuyu-dev/location-
 fun App(sharedJpeg: ByteArray? = null) {
     val uriHandler = LocalUriHandler.current
     val imagePicker = rememberImagePicker()
+    val imageDownloader = rememberImageDownloader()
+    val imageCopier = rememberImageCopier()
+    val imageSharer = rememberImageSharer()
     val viewModel =
         remember(sharedJpeg) {
             LocationRemoverViewModel(
                 imagePicker = imagePicker,
-                imageDownloader = createImageDownloader(),
-                imageCopier = createImageCopier(),
-                imageSharer = createImageSharer(),
+                imageDownloader = imageDownloader,
+                imageCopier = imageCopier,
+                imageSharer = imageSharer,
                 uriHandler = uriHandler,
                 sharedJpeg = sharedJpeg,
             )

@@ -1,10 +1,13 @@
 package dev.yuyuyuyuyu.locationremover.image
 
+import androidx.compose.runtime.Composable
+
 interface ImageDownloader {
-    fun download(
+    suspend fun download(
         jpeg: ByteArray,
         fileName: String,
     )
 }
 
-expect fun createImageDownloader(): ImageDownloader
+@Composable
+expect fun rememberImageDownloader(): ImageDownloader

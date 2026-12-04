@@ -1,12 +1,14 @@
 package dev.yuyuyuyuyu.locationremover.image
 
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import web.dom.document
 import web.html.HtmlTagName
 import web.timers.setTimeout
 import web.url.URL
 
 class BrowserImageDownloader : ImageDownloader {
-    override fun download(
+    override suspend fun download(
         jpeg: ByteArray,
         fileName: String,
     ) {
@@ -23,4 +25,5 @@ class BrowserImageDownloader : ImageDownloader {
     }
 }
 
-actual fun createImageDownloader(): ImageDownloader = BrowserImageDownloader()
+@Composable
+actual fun rememberImageDownloader(): ImageDownloader = remember { BrowserImageDownloader() }

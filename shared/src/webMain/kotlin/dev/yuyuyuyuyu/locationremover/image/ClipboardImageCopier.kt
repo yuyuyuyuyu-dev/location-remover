@@ -1,5 +1,7 @@
 package dev.yuyuyuyuyu.locationremover.image
 
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import js.array.jsArrayOf
 import js.coroutines.promise
 import js.objects.recordOf
@@ -24,4 +26,5 @@ class ClipboardImageCopier : ImageCopier {
     }
 }
 
-actual fun createImageCopier(): ImageCopier = ClipboardImageCopier()
+@Composable
+actual fun rememberImageCopier(): ImageCopier = remember { ClipboardImageCopier() }
