@@ -3,52 +3,120 @@ package dev.yuyuyuyuyu.locationremover.testing
 import js.closeable.use
 import web.blob.Blob
 import web.blob.byteArray
+import web.canvas.CanvasRenderingContext2D
+import web.canvas.ID
 import web.dom.document
 import web.html.HtmlTagName
 import web.html.toBlob
 import web.images.createImageBitmap
 
 val PICTURE_SIZE = PictureSize(width = 16, height = 8)
+const val CAMERA_MODEL = "Camera"
+const val PLACE_NAME = "Shibuya"
+const val XMP_LOCATION = "GPSLatitude"
+const val VIDEO_LOCATION = "+35.6586+139.7454/"
 
-suspend fun pictureWithLocation(): ByteArray = jpeg(PICTURE_SIZE).withExifLocation(orientation = null)
+suspend fun pictureWithLocation(): ByteArray = jpeg(PICTURE_SIZE).withExif(orientation = null)
+
+suspend fun pictureWithLocationInXmp(): ByteArray =
+    jpeg(PICTURE_SIZE).withSegment(marker = APP1_MARKER, payload = XMP_HEADER + XMP_WITH_LOCATION.encodeToByteArray())
+
+suspend fun pictureWithPlaceNameInIptc(): ByteArray =
+    jpeg(PICTURE_SIZE).withSegment(marker = APP13_MARKER, payload = photoshopResourcesWithPlaceName())
+
+suspend fun pictureFollowedByVideoWithLocation(): ByteArray =
+    jpeg(PICTURE_SIZE) + "\u0000\u0000\u0000\u0018ftypmp42\u00a9xyz$VIDEO_LOCATION".encodeToByteArray()
 
 suspend fun anotherPicture(): ByteArray = jpeg(PictureSize(width = 8, height = 8))
 
 suspend fun pictureRotatedClockwiseByExif(): ByteArray {
     val jpeg = jpeg(PICTURE_SIZE)
-    return jpeg.withExifLocation(orientation = ORIENTATION_ROTATED_CLOCKWISE)
+    return jpeg.withExif(orientation = ORIENTATION_ROTATED_CLOCKWISE)
 }
 
 suspend fun Blob.pictureSize(): PictureSize = createImageBitmap(this).use { PictureSize(it.width, it.height) }
 
+suspend fun Blob.pixels(): ByteArray {
+    val canvas = document.createElement(HtmlTagName.canvas)
+    createImageBitmap(this).use { bitmap ->
+        canvas.width = bitmap.width
+        canvas.height = bitmap.height
+        checkNotNull(canvas.getContext(CanvasRenderingContext2D.ID)).drawImage(bitmap, 0.0, 0.0)
+    }
+
+    return canvas.toBlob("image/png").byteArray()
+}
+
 fun ByteArray.hasLocation(): Boolean = exifTiffs().any { tiff -> GPS_INFO_TAG in tiff.ifd0Tags() }
+
+fun ByteArray.cameraModelOrNull(): String? = exifTiffs().firstNotNullOfOrNull { it.ifd0AsciiOrNull(MODEL_TAG) }
+
+fun ByteArray.containsText(text: String): Boolean = decodeToString().contains(text)
 
 private suspend fun jpeg(size: PictureSize): ByteArray {
     val canvas = document.createElement(HtmlTagName.canvas)
     canvas.width = size.width
     canvas.height = size.height
 
+    val context = checkNotNull(canvas.getContext(CanvasRenderingContext2D.ID))
+    for (x in 0 until size.width) {
+        for (y in 0 until size.height) {
+            context.fillStyle = "rgb(${x * 16} ${y * 32} ${(x + y) * 8})".toJsString()
+            context.fillRect(x.toDouble(), y.toDouble(), 1.0, 1.0)
+        }
+    }
+
     return canvas.toBlob("image/jpeg").byteArray()
 }
 
-private fun ByteArray.withExifLocation(orientation: Int?): ByteArray {
-    val tiff = tiff(orientation)
-    val app1 = EXIF_HEADER + tiff
+private fun ByteArray.withExif(orientation: Int?): ByteArray {
+    val exif = EXIF_HEADER + tiff(orientation)
+    return withSegment(marker = APP1_MARKER, payload = exif)
+}
+
+private fun ByteArray.withSegment(
+    marker: Int,
+    payload: ByteArray,
+): ByteArray {
     val segment =
         BigEndian()
-            .u16(APP1_MARKER)
-            .u16(app1.size + SEGMENT_LENGTH_SIZE)
-            .bytes(app1)
+            .u16(marker)
+            .u16(payload.size + SEGMENT_LENGTH_SIZE)
+            .bytes(payload)
             .toByteArray()
 
     return copyOfRange(0, SOI_SIZE) + segment + copyOfRange(SOI_SIZE, size)
 }
 
+private fun photoshopResourcesWithPlaceName(): ByteArray {
+    val placeName = PLACE_NAME.encodeToByteArray()
+    val iptc =
+        BigEndian()
+            .u8(IPTC_TAG_MARKER)
+            .u8(IPTC_APPLICATION_RECORD)
+            .u8(IPTC_CITY_DATASET)
+            .u16(placeName.size)
+            .bytes(placeName)
+            .toByteArray()
+    val padding = if (iptc.size % 2 == 0) ByteArray(0) else ByteArray(1)
+
+    return BigEndian()
+        .bytes(PHOTOSHOP_HEADER)
+        .bytes("8BIM".encodeToByteArray())
+        .u16(IPTC_RESOURCE_ID)
+        .u16(0)
+        .u32(iptc.size)
+        .bytes(iptc + padding)
+        .toByteArray()
+}
+
 private fun tiff(orientation: Int?): ByteArray {
-    val ifd0EntryCount = if (orientation == null) 1 else 2
+    val ifd0EntryCount = if (orientation == null) 2 else 3
     val gpsIfdOffset = IFD0_OFFSET + ifdSize(ifd0EntryCount)
     val latitudeOffset = gpsIfdOffset + ifdSize(GPS_ENTRY_COUNT)
     val longitudeOffset = latitudeOffset + DEGREES_MINUTES_SECONDS_SIZE
+    val cameraModelOffset = longitudeOffset + DEGREES_MINUTES_SECONDS_SIZE
+    val cameraModel = "$CAMERA_MODEL\u0000".encodeToByteArray()
 
     val writer =
         BigEndian()
@@ -56,6 +124,7 @@ private fun tiff(orientation: Int?): ByteArray {
             .u16(TIFF_MAGIC_NUMBER)
             .u32(IFD0_OFFSET)
             .u16(ifd0EntryCount)
+            .entry(MODEL_TAG, ASCII, cameraModel.size) { it.u32(cameraModelOffset) }
     orientation?.let { writer.entry(ORIENTATION_TAG, SHORT, 1) { it.u16(orientation).u16(0) } }
     writer
         .entry(GPS_INFO_TAG, LONG, 1) { it.u32(gpsIfdOffset) }
@@ -72,6 +141,7 @@ private fun tiff(orientation: Int?): ByteArray {
         .rational(139, 1)
         .rational(44, 1)
         .rational(28, 1)
+        .bytes(cameraModel)
 
     return writer.toByteArray()
 }
@@ -117,14 +187,25 @@ private fun ByteArray.pngExifChunks(): List<ByteArray> {
     return chunks
 }
 
-private fun ByteArray.ifd0Tags(): List<Int> {
-    val littleEndian = copyOfRange(0, 2).decodeToString() == "II"
+private fun ByteArray.ifd0Tags(): List<Int> = ifd0EntryPositions().map { entry -> u16(entry, isLittleEndian()) }
+
+private fun ByteArray.ifd0AsciiOrNull(tag: Int): String? {
+    val littleEndian = isLittleEndian()
+    val entry = ifd0EntryPositions().firstOrNull { u16(it, littleEndian) == tag } ?: return null
+    val count = u32(entry + ENTRY_COUNT_POSITION, littleEndian)
+    val valueOffset =
+        if (count > INLINE_VALUE_SIZE) u32(entry + ENTRY_VALUE_POSITION, littleEndian) else entry + ENTRY_VALUE_POSITION
+    return copyOfRange(valueOffset, valueOffset + count).decodeToString().trimEnd('\u0000')
+}
+
+private fun ByteArray.ifd0EntryPositions(): List<Int> {
+    val littleEndian = isLittleEndian()
     val ifd0Offset = u32(IFD0_OFFSET_POSITION, littleEndian)
     val entryCount = u16(ifd0Offset, littleEndian)
-    return (0 until entryCount).map { index ->
-        u16(ifd0Offset + ENTRY_COUNT_SIZE + index * ENTRY_SIZE, littleEndian)
-    }
+    return (0 until entryCount).map { index -> ifd0Offset + ENTRY_COUNT_SIZE + index * ENTRY_SIZE }
 }
+
+private fun ByteArray.isLittleEndian() = copyOfRange(0, 2).decodeToString() == "II"
 
 private fun ByteArray.startsWith(prefix: ByteArray): Boolean {
     if (size < prefix.size) return false
@@ -178,12 +259,21 @@ private class BigEndian {
 private val JPEG_SIGNATURE = byteArrayOf(0xFF.toByte(), 0xD8.toByte())
 private val PNG_SIGNATURE = byteArrayOf(0x89.toByte(), 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A)
 private val EXIF_HEADER = byteArrayOf(0x45, 0x78, 0x69, 0x66, 0x00, 0x00)
+private val XMP_HEADER = "http://ns.adobe.com/xap/1.0/\u0000".encodeToByteArray()
+private val PHOTOSHOP_HEADER = "Photoshop 3.0\u0000".encodeToByteArray()
+private const val XMP_WITH_LOCATION =
+    "<x:xmpmeta xmlns:x=\"adobe:ns:meta/\">" +
+        "<rdf:RDF xmlns:rdf=\"http://www.w3.org/1999/02/22-rdf-syntax-ns#\">" +
+        "<rdf:Description xmlns:exif=\"http://ns.adobe.com/exif/1.0/\" " +
+        "exif:$XMP_LOCATION=\"35,39.5N\" exif:GPSLongitude=\"139,44.5E\"/>" +
+        "</rdf:RDF></x:xmpmeta>"
 
 private const val BYTE_MASK = 0xFF
 private const val BITS_PER_BYTE = 8
 
 private const val MARKER_PREFIX = 0xFF
 private const val APP1_MARKER = 0xFFE1
+private const val APP13_MARKER = 0xFFED
 private const val SOS_MARKER = 0xFFDA
 private const val SOI_SIZE = 2
 private const val MARKER_SIZE = 2
@@ -204,12 +294,21 @@ private const val ENTRY_COUNT_SIZE = 2
 private const val ENTRY_SIZE = 12
 private const val NEXT_IFD_OFFSET_SIZE = 4
 private const val DEGREES_MINUTES_SECONDS_SIZE = 3 * 8
+private const val ENTRY_COUNT_POSITION = 4
+private const val ENTRY_VALUE_POSITION = 8
+private const val INLINE_VALUE_SIZE = 4
+
+private const val IPTC_TAG_MARKER = 0x1C
+private const val IPTC_APPLICATION_RECORD = 2
+private const val IPTC_CITY_DATASET = 90
+private const val IPTC_RESOURCE_ID = 0x0404
 
 private const val ASCII = 2
 private const val SHORT = 3
 private const val LONG = 4
 private const val RATIONAL = 5
 
+private const val MODEL_TAG = 0x0110
 private const val ORIENTATION_TAG = 0x0112
 private const val ORIENTATION_ROTATED_CLOCKWISE = 6
 private const val GPS_INFO_TAG = 0x8825

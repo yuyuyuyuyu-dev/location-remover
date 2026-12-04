@@ -18,7 +18,7 @@ import locationremover.shared.generated.resources.cancel
 import locationremover.shared.generated.resources.copying_failed
 import locationremover.shared.generated.resources.image_copied
 import locationremover.shared.generated.resources.post_to_x
-import locationremover.shared.generated.resources.remove_exif
+import locationremover.shared.generated.resources.remove_location
 import locationremover.shared.generated.resources.select_an_image
 import kotlin.test.AfterTest
 import kotlin.test.Test
@@ -39,7 +39,7 @@ class PostingToXTest {
             NewTab.replace()
             setContent { App() }
             click(Res.string.select_an_image)
-            click(Res.string.remove_exif)
+            click(Res.string.remove_location)
             click(Res.string.post_to_x)
 
             // Act
@@ -59,7 +59,7 @@ class PostingToXTest {
             NewTab.replace()
             setContent { App() }
             click(Res.string.select_an_image)
-            click(Res.string.remove_exif)
+            click(Res.string.remove_location)
 
             // Act
             click(Res.string.post_to_x)

@@ -3,11 +3,11 @@ package dev.yuyuyuyuyu.locationremover.ui.locationRemover
 import androidx.compose.ui.platform.UriHandler
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import dev.yuyuyuyuyu.locationremover.image.ExifRemover
 import dev.yuyuyuyuyu.locationremover.image.ImageCopier
 import dev.yuyuyuyuyu.locationremover.image.ImageDownloader
 import dev.yuyuyuyuyu.locationremover.image.ImagePicker
 import dev.yuyuyuyuyu.locationremover.image.ImageSharer
+import dev.yuyuyuyuyu.locationremover.image.withoutLocation
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -16,7 +16,6 @@ import kotlinx.coroutines.launch
 
 class LocationRemoverViewModel(
     private val imagePicker: ImagePicker,
-    private val exifRemover: ExifRemover,
     private val imageDownloader: ImageDownloader,
     private val imageCopier: ImageCopier,
     private val imageSharer: ImageSharer,
@@ -32,30 +31,27 @@ class LocationRemoverViewModel(
 
             // The result of the previous image would otherwise stay on screen next to the newly
             // selected one, offering a download of something the user has moved on from.
-            _uiState.update { it.copy(selectedJpeg = selectedJpeg, exifRemovedJpeg = null) }
+            _uiState.update { it.copy(selectedJpeg = selectedJpeg, locationRemovedJpeg = null) }
         }
     }
 
-    fun onRemoveExifButtonClicked() {
+    fun onRemoveLocationButtonClicked() {
         val selectedJpeg = _uiState.value.selectedJpeg ?: return
 
-        viewModelScope.launch {
-            val exifRemovedJpeg = exifRemover.removeExif(selectedJpeg)
-            _uiState.update { it.copy(exifRemovedJpeg = exifRemovedJpeg) }
-        }
+        _uiState.update { it.copy(locationRemovedJpeg = selectedJpeg.withoutLocation()) }
     }
 
     fun onDownloadButtonClicked() {
-        val exifRemovedJpeg = _uiState.value.exifRemovedJpeg ?: return
+        val locationRemovedJpeg = _uiState.value.locationRemovedJpeg ?: return
 
-        imageDownloader.download(exifRemovedJpeg, FILE_NAME)
+        imageDownloader.download(locationRemovedJpeg, FILE_NAME)
     }
 
     fun onCopyButtonClicked() {
-        val exifRemovedJpeg = _uiState.value.exifRemovedJpeg ?: return
+        val locationRemovedJpeg = _uiState.value.locationRemovedJpeg ?: return
 
         viewModelScope.launch {
-            if (imageCopier.tryCopy(exifRemovedJpeg)) {
+            if (imageCopier.tryCopy(locationRemovedJpeg)) {
                 _uiState.update { it.copy(copiedMessageIsShown = true) }
             } else {
                 _uiState.update { it.copy(copyingFailedDialogIsShown = true) }
@@ -72,10 +68,10 @@ class LocationRemoverViewModel(
     }
 
     fun onShareButtonClicked() {
-        val exifRemovedJpeg = _uiState.value.exifRemovedJpeg ?: return
+        val locationRemovedJpeg = _uiState.value.locationRemovedJpeg ?: return
 
         viewModelScope.launch {
-            if (!imageSharer.tryShare(exifRemovedJpeg, FILE_NAME)) {
+            if (!imageSharer.tryShare(locationRemovedJpeg, FILE_NAME)) {
                 _uiState.update { it.copy(sharingIsNotSupportedDialogIsShown = true) }
             }
         }
@@ -86,10 +82,10 @@ class LocationRemoverViewModel(
     }
 
     fun onPostToXButtonClicked() {
-        val exifRemovedJpeg = _uiState.value.exifRemovedJpeg ?: return
+        val locationRemovedJpeg = _uiState.value.locationRemovedJpeg ?: return
 
         viewModelScope.launch {
-            if (imageCopier.tryCopy(exifRemovedJpeg)) {
+            if (imageCopier.tryCopy(locationRemovedJpeg)) {
                 _uiState.update { it.copy(imageCopiedDialogIsShown = true) }
             } else {
                 _uiState.update { it.copy(copyingFailedDialogIsShown = true) }

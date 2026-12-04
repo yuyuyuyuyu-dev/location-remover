@@ -15,7 +15,7 @@ import dev.yuyuyuyuyu.locationremover.testing.pictureWithLocation
 import dev.yuyuyuyuyu.locationremover.testing.restoreBrowser
 import locationremover.shared.generated.resources.Res
 import locationremover.shared.generated.resources.ok
-import locationremover.shared.generated.resources.remove_exif
+import locationremover.shared.generated.resources.remove_location
 import locationremover.shared.generated.resources.select_an_image
 import locationremover.shared.generated.resources.share
 import locationremover.shared.generated.resources.sharing_is_not_supported
@@ -37,7 +37,7 @@ class SharingTest {
             ShareSheet.complete()
             setContent { App() }
             click(Res.string.select_an_image)
-            click(Res.string.remove_exif)
+            click(Res.string.remove_location)
 
             // Act
             click(Res.string.share)
@@ -56,7 +56,7 @@ class SharingTest {
             ShareSheet.beUnsupported()
             setContent { App() }
             click(Res.string.select_an_image)
-            click(Res.string.remove_exif)
+            click(Res.string.remove_location)
 
             // Act
             click(Res.string.share)
@@ -73,7 +73,7 @@ class SharingTest {
             ShareSheet.beUnsupported()
             setContent { App() }
             click(Res.string.select_an_image)
-            click(Res.string.remove_exif)
+            click(Res.string.remove_location)
             click(Res.string.share)
 
             // Act
@@ -93,7 +93,7 @@ class SharingTest {
             ShareSheet.dismiss()
             setContent { App() }
             click(Res.string.select_an_image)
-            click(Res.string.remove_exif)
+            click(Res.string.remove_location)
 
             // Act
             click(Res.string.share)

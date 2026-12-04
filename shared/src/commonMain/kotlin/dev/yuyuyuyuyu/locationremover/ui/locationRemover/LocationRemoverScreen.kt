@@ -35,14 +35,14 @@ import locationremover.shared.generated.resources.copy
 import locationremover.shared.generated.resources.copying_failed
 import locationremover.shared.generated.resources.copying_may_not_be_supported
 import locationremover.shared.generated.resources.download
-import locationremover.shared.generated.resources.exif_removed_image
 import locationremover.shared.generated.resources.image_copied
+import locationremover.shared.generated.resources.location_removed_image
 import locationremover.shared.generated.resources.ok
 import locationremover.shared.generated.resources.open_x
 import locationremover.shared.generated.resources.paste_the_image_into_the_post
 import locationremover.shared.generated.resources.please_select_an_image
 import locationremover.shared.generated.resources.post_to_x
-import locationremover.shared.generated.resources.remove_exif
+import locationremover.shared.generated.resources.remove_location
 import locationremover.shared.generated.resources.select_an_image
 import locationremover.shared.generated.resources.selected_image
 import locationremover.shared.generated.resources.share
@@ -85,21 +85,21 @@ fun LocationRemoverScreen(
                 modifier = Modifier.widthIn(max = 320.dp),
             )
 
-            Button(onClick = viewModel::onRemoveExifButtonClicked) {
-                Text(stringResource(Res.string.remove_exif))
+            Button(onClick = viewModel::onRemoveLocationButtonClicked) {
+                Text(stringResource(Res.string.remove_location))
             }
         }
 
-        uiState.exifRemovedJpeg?.let { exifRemovedJpeg ->
+        uiState.locationRemovedJpeg?.let { locationRemovedJpeg ->
             HorizontalDivider()
 
             JpegImage(
-                jpeg = exifRemovedJpeg,
-                contentDescription = stringResource(Res.string.exif_removed_image),
+                jpeg = locationRemovedJpeg,
+                contentDescription = stringResource(Res.string.location_removed_image),
                 modifier = Modifier.widthIn(max = 640.dp),
             )
 
-            ExifRemovedJpegActions(
+            LocationRemovedJpegActions(
                 onDownloadButtonClicked = viewModel::onDownloadButtonClicked,
                 onCopyButtonClicked = viewModel::onCopyButtonClicked,
                 onShareButtonClicked = viewModel::onShareButtonClicked,
@@ -158,7 +158,7 @@ private fun JpegImage(
 }
 
 @Composable
-private fun ExifRemovedJpegActions(
+private fun LocationRemovedJpegActions(
     onDownloadButtonClicked: () -> Unit,
     onCopyButtonClicked: () -> Unit,
     onShareButtonClicked: () -> Unit,

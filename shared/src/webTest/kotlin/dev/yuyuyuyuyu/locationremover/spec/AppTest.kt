@@ -25,7 +25,7 @@ import locationremover.shared.generated.resources.copy
 import locationremover.shared.generated.resources.download
 import locationremover.shared.generated.resources.open_x
 import locationremover.shared.generated.resources.post_to_x
-import locationremover.shared.generated.resources.remove_exif
+import locationremover.shared.generated.resources.remove_location
 import locationremover.shared.generated.resources.select_an_image
 import locationremover.shared.generated.resources.share
 import web.blob.byteArray
@@ -51,7 +51,7 @@ class AppTest {
 
             // Act
             click(Res.string.select_an_image)
-            click(Res.string.remove_exif)
+            click(Res.string.remove_location)
             click(Res.string.post_to_x)
             clickWithoutScrolling(Res.string.open_x)
 
@@ -70,7 +70,7 @@ class AppTest {
 
             // Act
             click(Res.string.select_an_image)
-            click(Res.string.remove_exif)
+            click(Res.string.remove_location)
             click(Res.string.copy)
 
             // Assert
@@ -87,7 +87,7 @@ class AppTest {
 
             // Act
             click(Res.string.select_an_image)
-            click(Res.string.remove_exif)
+            click(Res.string.remove_location)
             click(Res.string.download)
 
             // Assert
@@ -104,7 +104,7 @@ class AppTest {
 
             // Act
             click(Res.string.select_an_image)
-            click(Res.string.remove_exif)
+            click(Res.string.remove_location)
             click(Res.string.share)
 
             // Assert
