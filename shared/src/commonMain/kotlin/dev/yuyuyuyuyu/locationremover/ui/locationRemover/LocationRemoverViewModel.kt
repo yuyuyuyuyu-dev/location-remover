@@ -44,7 +44,9 @@ class LocationRemoverViewModel(
     fun onDownloadButtonClicked() {
         val locationRemovedJpeg = _uiState.value.locationRemovedJpeg ?: return
 
-        imageDownloader.download(locationRemovedJpeg, FILE_NAME)
+        viewModelScope.launch {
+            imageDownloader.download(jpeg = locationRemovedJpeg, fileName = FILE_NAME)
+        }
     }
 
     fun onCopyButtonClicked() {

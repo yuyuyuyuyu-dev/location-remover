@@ -36,10 +36,6 @@ class PhotoPickerImagePicker(
         } catch (_: SecurityException) {
             null
         }
-
-    private companion object {
-        private const val JPEG_MIME_TYPE = "image/jpeg"
-    }
 }
 
 @Composable

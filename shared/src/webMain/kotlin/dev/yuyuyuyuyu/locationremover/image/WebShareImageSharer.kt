@@ -1,5 +1,7 @@
 package dev.yuyuyuyuyu.locationremover.image
 
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import js.array.jsArrayOf
 import js.objects.unsafeJso
 import js.typedarrays.toUint8Array
@@ -34,4 +36,5 @@ class WebShareImageSharer : ImageSharer {
     }
 }
 
-actual fun createImageSharer(): ImageSharer = WebShareImageSharer()
+@Composable
+actual fun rememberImageSharer(): ImageSharer = remember { WebShareImageSharer() }
