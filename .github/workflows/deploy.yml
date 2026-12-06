@@ -19,3 +19,48 @@ jobs:
     uses: yuyuyuyuyu-dev/repo-config/.github/workflows/deploy-to-github-pages.yml@main
     with:
       app-module: webApp
+
+  deliver-android-app:
+    name: Deliver the Android App to Internal Testing
+    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          persist-credentials: false
+
+      - name: Set up the JDK and Gradle
+        uses: yuyuyuyuyu-dev/repo-config/.github/actions/setup-jdk-and-gradle@main
+        with:
+          compose-multiplatform: true
+
+      - name: Restore the upload keystore
+        env:
+          UPLOAD_KEYSTORE_BASE64: ${{ secrets.UPLOAD_KEYSTORE_BASE64 }}
+        run: echo "$UPLOAD_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/upload-keystore.jks"
+
+      - name: Build the app bundle
+        env:
+          ORG_GRADLE_PROJECT_uploadKeystoreFile: ${{ runner.temp }}/upload-keystore.jks
+          ORG_GRADLE_PROJECT_uploadKeystorePassword: ${{ secrets.UPLOAD_KEYSTORE_PASSWORD }}
+          ORG_GRADLE_PROJECT_uploadKeyAlias: ${{ secrets.UPLOAD_KEY_ALIAS }}
+          ORG_GRADLE_PROJECT_uploadKeyPassword: ${{ secrets.UPLOAD_KEY_PASSWORD }}
+        run: ./gradlew :androidApp:bundleRelease -Papp.versionCode=${{ github.run_number }}
+
+      - name: Keep the app bundle
+        uses: actions/upload-artifact@v7
+        with:
+          name: android-app-bundle
+          path: androidApp/build/outputs/bundle/release/androidApp-release.aab
+
+      - name: Upload the app bundle to Google Play
+        uses: r0adkll/upload-google-play@v1
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: dev.yuyuyuyuyu.locationremover
+          releaseFiles: androidApp/build/outputs/bundle/release/androidApp-release.aab
+          tracks: internal
