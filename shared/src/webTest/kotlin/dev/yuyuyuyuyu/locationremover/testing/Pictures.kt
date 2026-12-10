@@ -262,10 +262,10 @@ private val EXIF_HEADER = byteArrayOf(0x45, 0x78, 0x69, 0x66, 0x00, 0x00)
 private val XMP_HEADER = "http://ns.adobe.com/xap/1.0/\u0000".encodeToByteArray()
 private val PHOTOSHOP_HEADER = "Photoshop 3.0\u0000".encodeToByteArray()
 private const val XMP_WITH_LOCATION =
-    "<x:xmpmeta xmlns:x=\"adobe:ns:meta/\">" +
-        "<rdf:RDF xmlns:rdf=\"http://www.w3.org/1999/02/22-rdf-syntax-ns#\">" +
-        "<rdf:Description xmlns:exif=\"http://ns.adobe.com/exif/1.0/\" " +
-        "exif:$XMP_LOCATION=\"35,39.5N\" exif:GPSLongitude=\"139,44.5E\"/>" +
+    """<x:xmpmeta xmlns:x="adobe:ns:meta/">""" +
+        """<rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">""" +
+        """<rdf:Description xmlns:exif="http://ns.adobe.com/exif/1.0/" """ +
+        """exif:$XMP_LOCATION="35,39.5N" exif:GPSLongitude="139,44.5E"/>""" +
         "</rdf:RDF></x:xmpmeta>"
 
 private const val BYTE_MASK = 0xFF
