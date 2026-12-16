@@ -65,11 +65,12 @@ android {
     val uploadKeystoreFile = providers.gradleProperty("uploadKeystoreFile").orNull
     signingConfigs {
         if (uploadKeystoreFile != null) {
+            val uploadKeystorePassword = providers.gradleProperty("uploadKeystorePassword").get()
             create("upload") {
                 storeFile = file(uploadKeystoreFile)
-                storePassword = providers.gradleProperty("uploadKeystorePassword").get()
-                keyAlias = providers.gradleProperty("uploadKeyAlias").get()
-                keyPassword = providers.gradleProperty("uploadKeyPassword").get()
+                storePassword = uploadKeystorePassword
+                keyAlias = "upload"
+                keyPassword = uploadKeystorePassword
             }
         }
     }

@@ -47,8 +47,6 @@ jobs:
         env:
           ORG_GRADLE_PROJECT_uploadKeystoreFile: ${{ runner.temp }}/upload-keystore.jks
           ORG_GRADLE_PROJECT_uploadKeystorePassword: ${{ secrets.UPLOAD_KEYSTORE_PASSWORD }}
-          ORG_GRADLE_PROJECT_uploadKeyAlias: ${{ secrets.UPLOAD_KEY_ALIAS }}
-          ORG_GRADLE_PROJECT_uploadKeyPassword: ${{ secrets.UPLOAD_KEY_PASSWORD }}
         run: ./gradlew :androidApp:bundleRelease -Papp.versionCode=${{ github.run_number }}
 
       - name: Keep the app bundle
