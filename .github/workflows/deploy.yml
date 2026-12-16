@@ -26,6 +26,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
+      id-token: write
     steps:
       - name: Check out the repository
         uses: actions/checkout@v7
@@ -55,10 +56,17 @@ jobs:
           name: android-app-bundle
           path: androidApp/build/outputs/bundle/release/androidApp-release.aab
 
+      - name: Sign in to Google Cloud
+        id: google-cloud-auth
+        uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: projects/702106105431/locations/global/workloadIdentityPools/github-actions/providers/github
+          service_account: location-remover-release@totemic-atrium-500703-e7.iam.gserviceaccount.com
+
       - name: Upload the app bundle to Google Play
         uses: r0adkll/upload-google-play@v1
         with:
-          serviceAccountJsonPlainText: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON }}
+          serviceAccountJson: ${{ steps.google-cloud-auth.outputs.credentials_file_path }}
           packageName: dev.yuyuyuyuyu.locationremover
           releaseFiles: androidApp/build/outputs/bundle/release/androidApp-release.aab
           tracks: internal
