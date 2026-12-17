@@ -22,7 +22,6 @@ ktlint {
 
 detekt {
     source.setFrom("src")
-    config.setFrom(rootProject.files("config/detekt/detekt.yml"))
     buildUponDefaultConfig = true
 }
 
