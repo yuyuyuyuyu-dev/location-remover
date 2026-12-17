@@ -52,7 +52,7 @@ android {
         applicationId = "dev.yuyuyuyuyu.locationremover"
         minSdk = providers.gradleProperty("sdk.min").get().toInt()
         targetSdk = providers.gradleProperty("sdk.target").get().toInt()
-        versionCode = 1
+        versionCode = providers.gradleProperty("app.versionCode").orElse("1").get().toInt()
         versionName = "1.0"
     }
     packaging {
@@ -60,8 +60,21 @@ android {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
         }
     }
+    val uploadKeystoreFile = providers.gradleProperty("uploadKeystoreFile").orNull
+    signingConfigs {
+        if (uploadKeystoreFile != null) {
+            val uploadKeystorePassword = providers.gradleProperty("uploadKeystorePassword").get()
+            create("upload") {
+                storeFile = file(uploadKeystoreFile)
+                storePassword = uploadKeystorePassword
+                keyAlias = "upload"
+                keyPassword = uploadKeystorePassword
+            }
+        }
+    }
     buildTypes {
         release {
+            signingConfig = signingConfigs.findByName("upload")
             isMinifyEnabled = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
