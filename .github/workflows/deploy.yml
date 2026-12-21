@@ -5,6 +5,8 @@ on:
     workflows: [CI]
     types: [completed]
     branches: [main]
+  release:
+    types: [published]
 
 permissions: {}
 
@@ -22,7 +24,7 @@ jobs:
 
   deliver-android-app:
     name: Deliver the Android App to Internal Testing
-    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'
+    if: github.event_name == 'release'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -31,7 +33,6 @@ jobs:
       - name: Check out the repository
         uses: actions/checkout@v7
         with:
-          ref: ${{ github.event.workflow_run.head_sha }}
           persist-credentials: false
 
       - name: Set up the JDK and Gradle
