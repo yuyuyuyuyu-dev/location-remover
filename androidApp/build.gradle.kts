@@ -53,7 +53,7 @@ android {
         minSdk = providers.gradleProperty("sdk.min").get().toInt()
         targetSdk = providers.gradleProperty("sdk.target").get().toInt()
         versionCode = providers.gradleProperty("app.versionCode").orElse("1").get().toInt()
-        versionName = "1.0"
+        versionName = providers.gradleProperty("app.versionName").orElse("1.0").get()
     }
     packaging {
         resources {
