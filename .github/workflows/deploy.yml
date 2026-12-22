@@ -50,7 +50,7 @@ jobs:
           ORG_GRADLE_PROJECT_uploadKeystoreFile: ${{ runner.temp }}/upload-keystore.jks
           ORG_GRADLE_PROJECT_uploadKeystorePassword: ${{ secrets.UPLOAD_KEYSTORE_PASSWORD }}
           APP_VERSION_NAME: ${{ github.event.release.tag_name }}
-        run: ./gradlew :androidApp:bundleRelease -Papp.versionCode=${{ github.run_number }} -Papp.versionName="$APP_VERSION_NAME"
+        run: ./gradlew :androidApp:bundleRelease -Papp.versionCode=${{ github.run_number }} -Papp.versionName="${APP_VERSION_NAME#v}"
 
       - name: Keep the app bundle
         uses: actions/upload-artifact@v7
