@@ -16,5 +16,6 @@ jobs:
       app-client-id: ${{ vars.PR_BOT_CLIENT_ID }}
       auto-merge: squash
       auto-merge-update-types: major,minor,patch
+      dependencies-allowing-prereleases: dev.yuyuyuyuyu.composepwa
     secrets:
       app-private-key: ${{ secrets.PR_BOT_PRIVATE_KEY }}
